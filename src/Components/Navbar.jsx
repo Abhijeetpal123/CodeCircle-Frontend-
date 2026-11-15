@@ -1,172 +1,231 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import {
+  Compass,
+  FileText,
+  Users,
+  UserRoundCheck,
+  Menu,
+  X,
+  LogOut,
+  ChevronDown,
+  UserRound,
+} from "lucide-react";
+
 import useNavbarAuth from "../hooks/useNavbarAuth";
+import { BASE_URL } from "../utils/constants";
 
-
-
-  export default function Navbar() {
+export default function Navbar() {
   const location = useLocation();
 
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isLoggedIn, user, handleLogOut } = useNavbarAuth();
 
-  const { isLoggedIn, handleLogOut } = useNavbarAuth();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+
+  const navLinks = [
+    { name: "Discover", path: "/feed", icon: Compass },
+    { name: "Posts", path: "/post", icon: FileText },
+    { name: "Requests", path: "/request", icon: Users },
+    { name: "Connections", path: "/connection", icon: UserRoundCheck },
+  ];
 
   const isActive = (path) => location.pathname === path;
 
+  const fullName = `${user?.firstName || ""} ${user?.lastName || ""}`.trim();
 
-  const navLinkClass = (path) =>
-    `text-sm font-medium transition ${
-      isActive(path) ? "text-[#E8624F]" : "text-[#8A8178] hover:text-[#2B2A28]"
-    }`;
+  const profileImage = user?.profilePic
+    ? user.profilePic.startsWith("http")
+      ? user.profilePic
+      : `${BASE_URL}${user.profilePic}`
+    : null;
+
+  const initials =
+    `${user?.firstName?.[0] || ""}${user?.lastName?.[0] || ""}`.toUpperCase() ||
+    "U";
+
+  if (!isLoggedIn) {
+    return (
+      <header className="sticky top-0 z-50 border-b border-(--color-border) bg-white">
+        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <Link to="/" className="text-xl font-bold text-slate-900">
+            CodeCircle<span className="text-blue-600">.</span>
+          </Link>
+
+          <div className="flex items-center gap-5">
+            <Link
+              to="/login"
+              className="text-sm font-medium text-slate-600 hover:text-blue-600"
+            >
+              Login
+            </Link>
+
+            <Link
+              to="/signup"
+              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              Sign up
+            </Link>
+          </div>
+        </nav>
+      </header>
+    );
+  }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#EAE1D3] bg-[#FBF6EF]">
-      <nav
-        aria-label="Main navigation"
-        className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4"
-      >
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-(--color-border) bg-white md:flex">
         <Link
-          to={isLoggedIn?"/feed":"/"}
-          className="inline-flex items-center gap-1.5 text-lg font-bold text-[#2B2A28]"
-          aria-label="CodeCircle home"
-        > 
-          CodeCircle
-          <span className="h-2 w-2 rounded-full bg-[#E8624F] motion-safe:animate-pulse" />
+          to="/feed"
+          className="flex h-18 items-center border-b border-(--color-border) px-7 text-xl font-bold tracking-tight text-slate-900"
+        >
+          CodeCircle<span className="text-blue-600">.</span>
         </Link>
 
-        {/* Desktop links */}
-        <div className="hidden items-center gap-6 md:flex">
-          {isLoggedIn ? (
-            <>
-              <Link className={navLinkClass("/feed")} to="/feed">
-                Feed
-              </Link>
-              <Link className={navLinkClass("/post")} to="/post">
-                Posts
-              </Link>
-              <Link className={navLinkClass("/request")} to="/request">
-                Requests
-              </Link>
-              <Link className={navLinkClass("/connection")} to="/connection">
-                Connections
-              </Link>
-              <Link className={navLinkClass("/profile")} to="/profile">
-                Profile
-              </Link>
+        <div className="px-4 pt-8">
+          <p className="mb-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Workspace
+          </p>
 
-
-              <button
-                onClick={handleLogOut}
-                className="rounded-full border border-[#EAE1D3] px-5 py-2 text-sm font-semibold text-[#8A8178] transition hover:bg-[#F3E9DC] cursor-pointer"
-              >
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link className={navLinkClass("/login")} to="/login">
-                Login
-              </Link>
+          <nav className="space-y-1">
+            {navLinks.map(({ name, path, icon: Icon }) => (
               <Link
-                to="/signup"
-                className="rounded-full bg-[#E8624F] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#E8624F]/30 transition hover:bg-[#DA5544]"
+                key={path}
+                to={path}
+                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
+                  isActive(path)
+                    ? "bg-blue-50 text-blue-700"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
               >
-                Sign up
+                <Icon size={19} strokeWidth={1.8} />
+                {name}
               </Link>
-            </>
-          )}
+            ))}
+          </nav>
         </div>
 
-        {/* Mobile toggle */}
-        <button
-          type="button"
-          onClick={() => setIsMenuOpen((open) => !open)}
-          className="text-[#2B2A28] md:hidden"
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isMenuOpen}
-        >
-          {isMenuOpen ? (
-            <X className="h-6 w-6" />
-          ) : (
-            <Menu className="h-6 w-6" />
-          )}
-        </button>
-      </nav>
+        <div className="mt-auto border-t border-(--color-border) p-5">
+          <p className="text-xs text-slate-400">Your developer community</p>
+          <p className="mt-1 text-sm font-semibold text-slate-700">
+            Build. Connect. Grow.
+          </p>
+        </div>
+      </aside>
 
-      {/* Mobile panel */}
-      {isMenuOpen && (
-        <div className="border-t border-[#EAE1D3] bg-[#FBF6EF] px-6 py-4 md:hidden">
-          <div className="flex flex-col gap-4">
-            {isLoggedIn ? (
-              <>
-                <Link
-                  to="/feed"
-                  onClick={() => setIsMenuOpen(false)}
-                  className={navLinkClass("/feed")}
-                >
-                  Feed
-                </Link>
+      {/* Topbar */}
+      <header className="fixed left-0 right-0 top-0 z-30 flex h-18 items-center justify-between border-b border-[var(--color-border)] bg-white px-5 md:left-60 md:px-8">
+        <div className="flex items-center gap-3">
+          {/* Mobile menu button */}
+          <button
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+            aria-label="Toggle navigation"
+          >
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
 
-                <Link
-                  to="/post"
-                  onClick={() => setIsMenuOpen(false)}
-                  className={navLinkClass("/post")}
-                >
-                  Posts
-                </Link>
-                <Link
-                  to="/request"
-                  onClick={() => setIsMenuOpen(false)}
-                  className={navLinkClass("/request")}
-                >
-                  Requests
-                </Link>
-                <Link
-                  to="/connection"
-                  onClick={() => setIsMenuOpen(false)}
-                  className={navLinkClass("/connection")}
-                >
-                  Connections
-                </Link>
+          <span className="text-lg font-bold text-slate-900 md:hidden">
+            CodeCircle<span className="text-blue-600">.</span>
+          </span>
+
+          <p className="hidden text-sm text-slate-500 md:block">
+            Welcome back,{" "}
+            <span className="font-semibold text-slate-800">
+              {user?.firstName || "Developer"}
+            </span>
+          </p>
+        </div>
+
+        {/* Profile Dropdown */}
+        <div className="relative">
+          <button
+            onClick={() => setIsProfileOpen(!isProfileOpen)}
+            className="flex items-center gap-2 rounded-full p-1.5 transition hover:bg-slate-50"
+            aria-label="Open profile menu"
+            aria-expanded={isProfileOpen}
+          >
+            {profileImage ? (
+              <img
+                src={profileImage}
+                alt={fullName}
+                className="h-9 w-9 rounded-full border border-slate-200 object-cover"
+              />
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
+                {initials}
+              </div>
+            )}
+
+            <ChevronDown size={16} className="hidden text-slate-500 sm:block" />
+          </button>
+
+          {isProfileOpen && (
+            <div className="absolute right-0 top-12 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+              <div className="border-b border-slate-100 px-4 py-3">
+                <p className="truncate text-sm font-semibold text-slate-900">
+                  {fullName || "Developer"}
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  CodeCircle member
+                </p>
+              </div>
+
+              <div className="p-2">
                 <Link
                   to="/profile"
-                  onClick={() => setIsMenuOpen(false)}
-                  className={navLinkClass("/profile")}
+                  onClick={() => setIsProfileOpen(false)}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
                 >
-                  Profile
+                  <UserRound size={17} />
+                  My Profile
                 </Link>
+
                 <button
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    handleLogOut();
+                  onClick={async () => {
+                    setIsProfileOpen(false);
+                    await handleLogOut();
                   }}
-                  className="rounded-full border border-[#EAE1D3] px-5 py-2 text-center text-sm font-semibold text-[#8A8178] transition hover:bg-[#F3E9DC]"
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-red-600 transition hover:bg-red-50"
                 >
+                  <LogOut size={17} />
                   Logout
                 </button>
-              </>
-            ) : (
-              <>
+              </div>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Mobile Navigation */}
+      {isMenuOpen && (
+        <div className="fixed inset-0 top-[72px] z-40 bg-black/20 md:hidden">
+          <aside className="h-full w-72 border-r border-slate-200 bg-white p-5">
+            <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Workspace
+            </p>
+
+            <nav className="space-y-1">
+              {navLinks.map(({ name, path, icon: Icon }) => (
                 <Link
-                  to="/login"
+                  key={path}
+                  to={path}
                   onClick={() => setIsMenuOpen(false)}
-                  className={navLinkClass("/login")}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
+                    isActive(path)
+                      ? "bg-blue-50 text-blue-700"
+                      : "text-slate-600 hover:bg-slate-50"
+                  }`}
                 >
-                  Login
+                  <Icon size={19} />
+                  {name}
                 </Link>
-                <Link
-                  to="/signup"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="rounded-full bg-[#E8624F] px-5 py-2 text-center text-sm font-semibold text-white"
-                >
-                  Sign up
-                </Link>
-              </>
-            )}
-          </div>
+              ))}
+            </nav>
+          </aside>
         </div>
       )}
-    </header>
+    </>
   );
 }

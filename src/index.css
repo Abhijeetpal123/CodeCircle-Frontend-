@@ -1,4 +1,40 @@
 @import "tailwindcss";
-html, body, #root {
-  background-color: #FBF6EF;
+
+:root {
+  /* Brand */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+
+  /* Backgrounds */
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+
+  /* Typography */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-text-muted: #94a3b8;
+
+  /* Borders */
+  --color-border: #e2e8f0;
+
+  /* Semantic Colors */
+  --color-success: #16a34a;
+  --color-danger: #dc2626;
+
+  /* Shape */
+  --radius-card: 12px;
+  --radius-button: 8px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
 }

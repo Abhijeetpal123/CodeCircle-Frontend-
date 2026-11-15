@@ -8,22 +8,25 @@ export default function useNavbarAuth() {
   const navigate = useNavigate();
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
 
     const checkAuth = async () => {
       try {
-        await axios.get(`${BASE_URL}/profile/view`, {
+        const response = await axios.get(`${BASE_URL}/profile/view`, {
           withCredentials: true,
         });
 
         if (isMounted) {
           setIsLoggedIn(true);
+          setUser(response.data);
         }
       } catch {
         if (isMounted) {
           setIsLoggedIn(false);
+          setUser(null);
         }
       }
     };
@@ -44,6 +47,8 @@ export default function useNavbarAuth() {
       );
 
       setIsLoggedIn(false);
+      setUser(null);
+
       navigate("/", { replace: true });
 
       return true;
@@ -57,5 +62,5 @@ export default function useNavbarAuth() {
     }
   };
 
-  return { isLoggedIn, handleLogOut };
+  return { isLoggedIn, user, handleLogOut };
 }
