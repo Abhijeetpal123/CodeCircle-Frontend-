@@ -1,3 +1,4 @@
+
 import { Loader2 } from "lucide-react";
 
 const ProfileActions = ({
@@ -12,27 +13,31 @@ const ProfileActions = ({
   return (
     <>
       {isEditing ? (
-        <div className="mt-8 flex gap-3">
+        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
+          {/* Cancel */}
           <button
+            type="button"
             onClick={() => {
               setIsEditing(false);
               setSaveError(null);
             }}
             disabled={isSaving}
-            className="flex-1 rounded-full border border-[#EAE1D3] px-6 py-2.5 text-sm font-semibold text-[#8A8178] transition hover:bg-[#F3E9DC] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex-1 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>
 
+          {/* Save */}
           <button
+            type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#E8624F] px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#E8624F]/30 transition hover:bg-[#DA5544] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSaving ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Saving…
+                Saving...
               </>
             ) : (
               "Save changes"
@@ -41,15 +46,17 @@ const ProfileActions = ({
         </div>
       ) : (
         <button
+          type="button"
           onClick={() => {
             setIsEditing(true);
+            setSaveError(null);
             setEditProfile({
               ...profile,
               education: profile.education || [],
               skills: profile.skills || [],
             });
           }}
-          className="mt-8 w-full rounded-full bg-[#E8624F] px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#E8624F]/30 transition hover:bg-[#DA5544]"
+          className="mt-8 w-full rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700"
         >
           Edit profile
         </button>
@@ -59,4 +66,3 @@ const ProfileActions = ({
 };
 
 export default ProfileActions;
-

@@ -1,20 +1,20 @@
 import { Link } from "react-router-dom";
-import { MessageSquare, ArrowUpRight, Code2, CalendarDays } from "lucide-react";
+import { CalendarDays, ExternalLink, RefreshCw } from "lucide-react";
 
 import useRecentPosts from "../hooks/useRecentPosts";
+import useTechNews from "../hooks/useTechNews";
 import { BASE_URL } from "../utils/constants";
 
-const techTopics = [
-  "React.js",
-  "JavaScript",
-  "Node.js",
-  "Next.js",
-  "TypeScript",
-  "Artificial Intelligence",
-];
-
-export default function DiscoverSidebar({ onTopicSelect, activeTopic }) {
+export default function DiscoverSidebar() {
   const { recentPosts, loading } = useRecentPosts();
+  const {
+    news,
+    loading: newsLoading,
+    refreshing,
+    error: newsError,
+    refreshNews,
+    lastUpdated,
+  } = useTechNews();
 
   return (
     <aside className="space-y-5">
@@ -82,39 +82,106 @@ export default function DiscoverSidebar({ onTopicSelect, activeTopic }) {
         )}
       </section>
 
-      {/* Tech Radar */}
-      <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
-        <div className="mb-4 flex items-center gap-2">
-          <Code2 size={18} className="text-blue-600" />
-          <h2 className="font-semibold text-slate-900">Tech Radar</h2>
+      {/* Tech Pulse */}
+      <section className="rounded-xl border border-(--color-border) bg-white p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
+
+            <h2 className="font-semibold text-slate-900">Tech Pulse</h2>
+          </div>
+
+          {lastUpdated && (
+            <p className="mb-3 text-xs text-slate-400">
+              Last updated: {lastUpdated.toLocaleTimeString("en-IN")}
+            </p>
+          )}
+          <button
+            onClick={refreshNews}
+            disabled={refreshing || newsLoading}
+            className="flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
+
+            {refreshing ? "Refreshing..." : "Refresh"}
+          </button>
         </div>
 
-        <p className="mb-3 text-xs text-slate-500">
-          Explore developers by technology
-        </p>
+        {newsLoading ? (
+          <p className="text-sm text-slate-400">Loading latest news...</p>
+        ) : newsError ? (
+          <p className="text-sm text-red-500">{newsError}</p>
+        ) : news.length === 0 ? (
+          <p className="text-sm text-slate-500">No news available right now.</p>
+        ) : (
+          <div className="space-y-4">
+            {news.slice(0, 5).map((article) => {
+              const publishedDate = article.publishedAt
+                ? new Date(article.publishedAt)
+                : null;
 
-        <div className="flex flex-wrap gap-2">
-          {techTopics.map((topic) => (
-            <button
-              key={topic}
-              type="button"
-              onClick={() => onTopicSelect(topic)}
-              className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
-                activeTopic === topic
-                  ? "border-blue-600 bg-blue-600 text-white"
-                  : "border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
-              }`}
-            >
-              {topic}
-            </button>
-          ))}
-        </div>
+              const formattedDate =
+                publishedDate && !Number.isNaN(publishedDate.getTime())
+                  ? publishedDate.toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                    })
+                  : null;
+
+              return (
+                <article
+                  key={article.id || article.link}
+                  className="border-b border-slate-100 pb-3 last:border-0 last:pb-0"
+                >
+                  <a
+                    href={article.link}
+                    className="group flex items-start justify-between gap-2"
+                    onClick={() =>
+                      console.log("Article clicked:", article.link)
+                    }
+                  >
+                    <h3 className="text-sm font-medium leading-5 text-slate-800 transition group-hover:text-blue-600">
+                      {article.title}
+                    </h3>
+
+                    <ExternalLink
+                      size={14}
+                      className="mt-1 shrink-0 text-slate-400 group-hover:text-blue-600"
+                    />
+                  </a>
+
+                  <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                    {article.description}
+                  </p>
+
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                    <span className="font-medium text-blue-600">
+                      {article.category}
+                    </span>
+
+                    <span>·</span>
+
+                    <span>{article.source}</span>
+
+                    {formattedDate && (
+                      <>
+                        <span>·</span>
+                        <span>{formattedDate}</span>
+                      </>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
 
-      {/* Upcoming Hackathons */}
+      {/* Developer Events */}
       <section className="rounded-xl border border-(--color-border) bg-white p-5">
         <div className="mb-3 flex items-center gap-2">
           <CalendarDays size={18} className="text-blue-600" />
+
           <h2 className="font-semibold text-slate-900">Developer Events</h2>
         </div>
 

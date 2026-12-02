@@ -1,249 +1,288 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  AlertCircle,
+  Loader2,
+  Code2,
+  Users,
+  MessageCircle,
+  ArrowRight,
+} from "lucide-react";
+
 import useSignup from "../hooks/useSignup";
 
-// Loose, hand-placed cluster — deliberately not a grid, to feel organic.
-const circles = [
-{ size: 120, top: "6%", left: "10%", color: "#E8624F", opacity: 0.9 },
-{ size: 60, top: "4%", left: "48%", color: "#5B8C6E", opacity: 0.85 },
-{ size: 42, top: "16%", left: "72%", color: "#E8A94C", opacity: 0.9 },
-{ size: 88, top: "24%", left: "6%", color: "#5B8C6E", opacity: 0.4 },
-{ size: 54, top: "22%", left: "34%", color: "#E8624F", opacity: 0.3 },
-{ size: 150, top: "36%", left: "56%", color: "#5B8C6E", opacity: 0.5 },
-{ size: 34, top: "42%", left: "16%", color: "#E8A94C", opacity: 0.8 },
-{ size: 70, top: "52%", left: "42%", color: "#E8624F", opacity: 0.7 },
-{ size: 100, top: "58%", left: "8%", color: "#E8A94C", opacity: 0.35 },
-{ size: 46, top: "64%", left: "70%", color: "#5B8C6E", opacity: 0.85 },
-{ size: 130, top: "74%", left: "30%", color: "#E8624F", opacity: 0.25 },
-{ size: 56, top: "82%", left: "60%", color: "#5B8C6E", opacity: 0.6 },
-];
-
-const bulletColors = ["#E8624F", "#5B8C6E", "#E8A94C"];
+const inputClass =
+  "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 disabled:opacity-50";
 
 export default function Signup() {
-const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-const {
-formData,
-isSubmitting,
-error,
-handleChange,
-handleSubmit,
-} = useSignup();
+  const { formData, isSubmitting, error, handleChange, handleSubmit } =
+    useSignup();
 
-const bullets = [
-"Ask the question you'd hesitate to ask elsewhere",
-"Celebrate the win nobody else will notice",
-"Find your people, not just your next role",
-];
+  return (
+    <div className="grid min-h-[calc(100dvh-var(--nav-h))] w-full bg-white lg:grid-cols-2">
+      {/* Left section */}
+      <section className="relative hidden gap-10 overflow-hidden bg-slate-950 px-12 py-12 lg:flex lg:flex-col lg:justify-between xl:px-20">
+        {/* Background decoration */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-600/30 blur-3xl" />
+          <div className="absolute -bottom-40 -left-20 h-[500px] w-[500px] rounded-full bg-indigo-600/20 blur-3xl" />
 
-return (
-<main className="grid min-h-screen bg-[#FBF6EF] lg:grid-cols-2">
-<section className="relative hidden overflow-hidden bg-[#F3E9DC] lg:flex lg:flex-col lg:justify-end lg:p-12">
-<div aria-hidden="true" className="absolute inset-0">
-{circles.map((c, i) => (
-<div
-key={i}
-className="absolute rounded-full"
-style={{
-width: c.size,
-height: c.size,
-top: c.top,
-left: c.left,
-backgroundColor: c.color,
-opacity: c.opacity,
-}}
-/>
-))}
-</div>
-
-    <div className="relative max-w-sm space-y-6 rounded-3xl bg-[#FBF6EF]/70 p-8 backdrop-blur-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[#5B8C6E]">
-        a community for people who build
-      </p>
-      <h2 className="text-3xl font-bold leading-tight text-[#2B2A28]">
-        Great things happen when developers show up for each other.
-      </h2>
-      <ul className="space-y-3 text-sm text-[#756F68]">
-        {bullets.map((text, i) => (
-          <li key={text} className="flex items-start gap-3">
-            <span
-              className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-              style={{
-                backgroundColor: bulletColors[i % bulletColors.length],
-              }}
-            />
-            {text}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  {/* Right: form */}
-  <section className="flex items-center justify-center px-4 py-10">
-    <form
-      className="w-full max-w-md space-y-5 rounded-3xl bg-white p-8 shadow-xl shadow-[#E8624F]/10"
-      onSubmit={handleSubmit}
-      noValidate
-    >
-      <div>
-        <h1 className="text-2xl font-bold text-[#2B2A28]">
-          Create your account
-        </h1>
-        <p className="mt-2 text-sm text-[#756F68]">
-          Join CodeCircle and connect with developers.
-        </p>
-      </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-[#C4483D]/30 bg-[#C4483D]/10 px-3 py-2.5 text-sm text-[#C4483D]"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+          <div className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,0.4)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.4)_1px,transparent_1px)] [background-size:48px_48px]" />
         </div>
-      )}
 
-      <div className="grid grid-cols-2 gap-4">
-        <label
-          htmlFor="firstName"
-          className="flex flex-col gap-2 text-sm font-medium text-[#2B2A28]"
-        >
-          First name
-          <input
-            id="firstName"
-            type="text"
-            required
-            autoComplete="given-name"
-            name="firstName"
-            value={formData.firstName}
-            onChange={handleChange}
-            disabled={isSubmitting}
-            className="rounded-xl border border-[#EAE1D3] bg-[#FBF6EF] px-3 py-2 text-[#2B2A28] outline-none transition focus:border-[#5B8C6E] focus:ring-2 focus:ring-[#5B8C6E]/30 disabled:opacity-50"
-          />
-        </label>
-
-        <label
-          htmlFor="lastName"
-          className="flex flex-col gap-2 text-sm font-medium text-[#2B2A28]"
-        >
-          Last name
-          <input
-            id="lastName"
-            type="text"
-            required
-            autoComplete="family-name"
-            name="lastName"
-            value={formData.lastName}
-            onChange={handleChange}
-            disabled={isSubmitting}
-            className="rounded-xl border border-[#EAE1D3] bg-[#FBF6EF] px-3 py-2 text-[#2B2A28] outline-none transition focus:border-[#5B8C6E] focus:ring-2 focus:ring-[#5B8C6E]/30 disabled:opacity-50"
-          />
-        </label>
-      </div>
-
-      <label
-        htmlFor="emailID"
-        className="flex flex-col gap-2 text-sm font-medium text-[#2B2A28]"
-      >
-        Email
-        <input
-          id="emailID"
-          type="email"
-          required
-          autoComplete="email"
-          name="emailID"
-          value={formData.emailID}
-          onChange={handleChange}
-          disabled={isSubmitting}
-          className="rounded-xl border border-[#EAE1D3] bg-[#FBF6EF] px-3 py-2 text-[#2B2A28] outline-none transition focus:border-[#5B8C6E] focus:ring-2 focus:ring-[#5B8C6E]/30 disabled:opacity-50"
-        />
-      </label>
-
-      <label
-        htmlFor="passWord"
-        className="flex flex-col gap-2 text-sm font-medium text-[#2B2A28]"
-      >
-        Password
-        <div className="relative">
-          <input
-            id="passWord"
-            type={showPassword ? "text" : "password"}
-            required
-            minLength={8}
-            autoComplete="new-password"
-            name="passWord"
-            value={formData.passWord}
-            onChange={handleChange}
-            disabled={isSubmitting}
-            className="w-full rounded-xl border border-[#EAE1D3] bg-[#FBF6EF] px-3 py-2 pr-10 text-[#2B2A28] outline-none transition focus:border-[#5B8C6E] focus:ring-2 focus:ring-[#5B8C6E]/30 disabled:opacity-50"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((show) => !show)}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A8178] transition hover:text-[#2B2A28]"
-            aria-label={showPassword ? "Hide password" : "Show password"}
-          >
-            {showPassword ? (
-              <EyeOff className="h-4 w-4" />
-            ) : (
-              <Eye className="h-4 w-4" />
-            )}
-          </button>
-        </div>
-        <span className="text-xs font-normal text-[#8A8178]">
-          At least 8 characters
-        </span>
-      </label>
-
-      <label
-        htmlFor="confirmPassword"
-        className="flex flex-col gap-2 text-sm font-medium text-[#2B2A28]"
-      >
-        Confirm password
-        <input
-          id="confirmPassword"
-          type={showPassword ? "text" : "password"}
-          required
-          autoComplete="new-password"
-          name="confirmPassword"
-          value={formData.confirmPassword}
-          onChange={handleChange}
-          disabled={isSubmitting}
-          className="rounded-xl border border-[#EAE1D3] bg-[#FBF6EF] px-3 py-2 text-[#2B2A28] outline-none transition focus:border-[#5B8C6E] focus:ring-2 focus:ring-[#5B8C6E]/30 disabled:opacity-50"
-        />
-      </label>
-
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#E8624F] px-4 py-2.5 font-semibold text-white shadow-sm shadow-[#E8624F]/30 transition hover:bg-[#DA5544] focus:outline-none focus:ring-2 focus:ring-[#E8624F]/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isSubmitting ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Creating account…
-          </>
-        ) : (
-          "Create account"
-        )}
-      </button>
-
-      <p className="text-center text-sm text-[#756F68]">
-        Already have an account?{" "}
+        {/* Brand */}
         <Link
-          to="/login"
-          className="font-semibold text-[#5B8C6E] hover:text-[#456F55]"
+          to="/"
+          className="relative z-10 flex w-fit items-center gap-2 text-2xl font-bold tracking-tight text-white"
         >
-          Login
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600">
+            <Code2 size={20} />
+          </span>
+          <span>
+            CodeCircle<span className="text-blue-400">.</span>
+          </span>
         </Link>
-      </p>
-    </form>
-  </section>
-</main>
 
-);
+        {/* Main content */}
+        <div className="relative z-10 max-w-lg">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-blue-300">
+            <span className="h-2 w-2 rounded-full bg-blue-400" />
+            START YOUR DEVELOPER JOURNEY
+          </div>
+
+          <h2 className="text-4xl font-bold leading-tight tracking-tight text-white xl:text-5xl">
+            Great things happen when developers connect.
+          </h2>
+
+          <p className="mt-6 max-w-md text-base leading-8 text-slate-400">
+            Build your developer profile, discover people with similar
+            interests, and become part of a growing community.
+          </p>
+
+          {/* Feature cards */}
+          <div className="mt-10 space-y-4">
+            {[
+              {
+                icon: Code2,
+                title: "Showcase your skills",
+                description: "Let others discover what you build.",
+              },
+              {
+                icon: Users,
+                title: "Meet like-minded people",
+                description: "Find developers who share your interests.",
+              },
+              {
+                icon: MessageCircle,
+                title: "Start meaningful conversations",
+                description: "Share ideas and learn together.",
+              },
+            ].map(({ icon: Icon, title, description }) => (
+              <div
+                key={title}
+                className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
+                  <Icon size={21} />
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold text-white">{title}</p>
+                  <p className="mt-1 text-xs text-slate-400">{description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <p className="relative z-10 text-xs text-slate-500">
+          Your next connection starts with a single step.
+        </p>
+      </section>
+
+      {/* Right section */}
+      <section className="flex items-center justify-center px-5 py-10 sm:px-10">
+        <div className="w-full max-w-md">
+          <div>
+            <p className="text-sm font-semibold text-blue-600">
+              JOIN THE COMMUNITY
+            </p>
+
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+              Create your account
+            </h1>
+
+            <p className="mt-3 text-sm leading-6 text-slate-500">
+              Join CodeCircle and start building meaningful developer
+              connections.
+            </p>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="mt-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4" noValidate>
+            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 min-[420px]:gap-3">
+              <label
+                htmlFor="firstName"
+                className="flex flex-col gap-2 text-sm font-semibold text-slate-700"
+              >
+                First name
+                <input
+                  id="firstName"
+                  type="text"
+                  required
+                  autoComplete="given-name"
+                  name="firstName"
+                  value={formData.firstName}
+                  onChange={handleChange}
+                  disabled={isSubmitting}
+                  placeholder="First name"
+                  className={inputClass}
+                />
+              </label>
+
+              <label
+                htmlFor="lastName"
+                className="flex flex-col gap-2 text-sm font-semibold text-slate-700"
+              >
+                Last name
+                <input
+                  id="lastName"
+                  type="text"
+                  required
+                  autoComplete="family-name"
+                  name="lastName"
+                  value={formData.lastName}
+                  onChange={handleChange}
+                  disabled={isSubmitting}
+                  placeholder="Last name"
+                  className={inputClass}
+                />
+              </label>
+            </div>
+
+            <label
+              htmlFor="emailID"
+              className="flex flex-col gap-2 text-sm font-semibold text-slate-700"
+            >
+              Email address
+              <input
+                id="emailID"
+                type="email"
+                required
+                autoComplete="email"
+                name="emailID"
+                value={formData.emailID}
+                onChange={handleChange}
+                disabled={isSubmitting}
+                placeholder="you@example.com"
+                className={inputClass}
+              />
+            </label>
+
+            <label
+              htmlFor="passWord"
+              className="flex flex-col gap-2 text-sm font-semibold text-slate-700"
+            >
+              Password
+
+              <div className="relative">
+                <input
+                  id="passWord"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  name="passWord"
+                  value={formData.passWord}
+                  onChange={handleChange}
+                  disabled={isSubmitting}
+                  placeholder="Create a password"
+                  className={`${inputClass} pr-12`}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((show) => !show)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-blue-600"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+
+              <span className="text-xs font-normal text-slate-400">
+                Use at least 8 characters.
+              </span>
+            </label>
+
+            <label
+              htmlFor="confirmPassword"
+              className="flex flex-col gap-2 text-sm font-semibold text-slate-700"
+            >
+              Confirm password
+              <input
+                id="confirmPassword"
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="new-password"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                disabled={isSubmitting}
+                placeholder="Confirm your password"
+                className={inputClass}
+              />
+            </label>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" />
+                  Creating account...
+                </>
+              ) : (
+                <>
+                  Create your account
+                  <ArrowRight size={17} />
+                </>
+              )}
+            </button>
+          </form>
+
+          <p className="mt-7 text-center text-sm text-slate-500">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-semibold text-blue-600 transition hover:text-blue-700"
+            >
+              Login
+            </Link>
+          </p>
+
+          <div className="mt-10 border-t border-slate-100 pt-6 text-center">
+            <p className="text-xs text-slate-400">
+              © {new Date().getFullYear()} CodeCircle. Built for developers.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 }

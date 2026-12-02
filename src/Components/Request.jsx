@@ -4,15 +4,12 @@ import useReceivedRequests from "../hooks/useReceivedRequests";
 import useRequestActions from "../hooks/useRequestActions";
 
 export default function Request() {
-   const { requests, setRequests, loading, error } =
-    useReceivedRequests();
+  const { requests, setRequests, loading, error } = useReceivedRequests();
 
-  const { reviewLoading, handleReview } =
-    useRequestActions(setRequests);
- 
-  
+  const { reviewLoading, handleReview } = useRequestActions(setRequests);
+
   return (
-    <main className="min-h-screen bg-[#FBF6EF] px-4 py-6 font-sans">
+    <main className="min-h-screen bg-(--color-background) px-5 py-8 font-sans">
       <style>{`
         @keyframes fadeInUp {
           from { opacity: 0; transform: translateY(16px); }
@@ -31,16 +28,16 @@ export default function Request() {
 
       <div className="mx-auto mb-10 max-w-md text-center group">
         <div className="mb-2 flex items-center justify-center gap-3">
-          <h1 className="cursor-default text-3xl font-extrabold text-transparent bg-clip-text bg-linear-to-r from-[#5B8C6E] via-[#4A7359] to-[#E8624F] transition-transform duration-500 hover:scale-105">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
             Connection Requests
           </h1>
           {requests.length > 0 && !loading && (
-            <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-[#E8624F] px-2 text-sm font-bold text-white shadow-md animate-bounce">
+            <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-blue-600 px-2 text-sm font-semibold text-white">
               {requests.length}
             </span>
           )}
         </div>
-        <p className="mt-2 text-sm text-[#756F68]">
+        <p className="mt-2 text-sm text-slate-500">
           Review people who want to connect and collaborate with you.
         </p>
       </div>
@@ -55,7 +52,10 @@ export default function Request() {
       {loading && !error ? (
         <div className="mx-auto grid max-w-5xl items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="flex h-80 flex-col rounded-3xl bg-white p-5 shadow-sm border border-[#EAE1D3]/50">
+            <div
+              key={i}
+              className="flex h-80 flex-col rounded-3xl bg-white p-5 shadow-sm border border-[#EAE1D3]/50"
+            >
               <div className="shimmer-bg mx-auto h-16 w-16 rounded-full" />
               <div className="shimmer-bg mx-auto mt-4 h-4 w-3/4 rounded-full" />
               <div className="shimmer-bg mx-auto mt-2 h-3 w-1/2 rounded-full" />
@@ -71,14 +71,16 @@ export default function Request() {
           ))}
         </div>
       ) : !error && requests.length === 0 ? (
-        <div className="mx-auto mt-16 flex max-w-sm flex-col items-center justify-center rounded-3xl border border-[#EAE1D3]/80 bg-white p-10 text-center shadow-xl shadow-[#5B8C6E]/5 transition-all duration-500 hover:-translate-y-2">
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-linear-to-tr from-[#FBF6EF] to-[#EAE1D3] shadow-inner">
-            <Inbox className="h-10 w-10 text-[#8A8178]" />
+        <div className="mx-auto mt-16 flex max-w-sm flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-50">
+            <Inbox className="h-9 w-9 text-blue-600" />
           </div>
-          <h3 className="mt-6 text-xl font-bold text-[#2B2A28]">Inbox Zero</h3>
-          <p className="mt-2 text-[13px] text-[#756F68] leading-relaxed">
-            No pending requests right now — you're all caught up.
-          </p>
+<h3 className="mt-5 text-xl font-semibold text-slate-900">
+  Inbox Zero
+</h3>
+         <p className="mt-2 text-sm leading-relaxed text-slate-500">
+  No pending requests right now — you're all caught up.
+</p>
         </div>
       ) : (
         <div className="mx-auto grid max-w-5xl items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -93,25 +95,29 @@ export default function Request() {
                   animationDelay: `${i * 70}ms`,
                 }}
               >
-                <UserCard 
-                  user={request.fromUserId} 
-                  index={i} 
+                <UserCard
+                  user={request.fromUserId}
                   statusText="Wants to connect"
-                  statusColor="#E8624F"
                 >
                   <button
                     disabled={isActionLoading}
                     onClick={() => handleReview("rejected", request._id)}
-                    className="flex-1 rounded-xl border border-[#EAE1D3] px-3 py-2.5 text-[13px] font-semibold text-[#8A8178] transition-all hover:bg-red-50 hover:text-red-600 hover:border-red-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                   className="flex-1 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isActionLoading ? "..." : "Reject"}
                   </button>
                   <button
                     disabled={isActionLoading}
                     onClick={() => handleReview("accepted", request._id)}
-                    className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#5B8C6E] px-3 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-all hover:bg-[#4A7359] hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {isActionLoading ? "Saving..." : <><UserCheck className="h-4 w-4" /> Accept</>}
+                    {isActionLoading ? (
+                      "Saving..."
+                    ) : (
+                      <>
+                        <UserCheck className="h-4 w-4" /> Accept
+                      </>
+                    )}
                   </button>
                 </UserCard>
               </div>

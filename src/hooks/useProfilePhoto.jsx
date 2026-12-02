@@ -11,6 +11,7 @@ const useProfilePhoto = (profile, setProfile) => {
   const [uploadError, setUploadError] = useState(null);
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState(null);
+  const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 
   // Cleanup preview URL
   useEffect(() => {
@@ -62,7 +63,7 @@ const useProfilePhoto = (profile, setProfile) => {
         formData,
         {
           withCredentials: true,
-        }
+        },
       );
 
       setProfile((prevProfile) => ({
@@ -78,38 +79,36 @@ const useProfilePhoto = (profile, setProfile) => {
       setUploadError(
         err.response?.data?.message ||
           err.response?.data ||
-          "Couldn't upload your photo. Try again."
+          "Couldn't upload your photo. Try again.",
       );
     } finally {
       setUploading(false);
     }
   };
 
-const handleRemovePhoto = async () => {
-  const confirmRemove = window.confirm("Remove your profile photo?");
-  if (!confirmRemove) return;
+  const handleRemovePhoto = async () => {
+    setRemoveError(null);
+    setIsRemoving(true);
 
-  setRemoveError(null);
-  setIsRemoving(true);
+    try {
+      await axios.delete(`${BASE_URL}/profile/photo`, {
+        withCredentials: true,
+      });
 
-  try {
-    await axios.delete(`${BASE_URL}/profile/photo`, {
-      withCredentials: true,
-    });
+      setProfile((prev) => ({ ...prev, profilePic: null }));
+      setShowRemoveConfirm(false);
+    } catch (err) {
+      console.error(err.response?.data || err.message);
 
-    setProfile((prev) => ({ ...prev, profilePic: null }));
-  } catch (err) {
-    console.error(err.response?.data || err.message);
-
-    setRemoveError(
-      err.response?.data?.message ||
-        err.response?.data ||
-        "Couldn't remove your photo."
-    );
-  } finally {
-    setIsRemoving(false);
-  }
-};
+      setRemoveError(
+        err.response?.data?.message ||
+          err.response?.data ||
+          "Couldn't remove your photo.",
+      );
+    } finally {
+      setIsRemoving(false);
+    }
+  };
 
   return {
     selectedFile,
@@ -128,6 +127,8 @@ const handleRemovePhoto = async () => {
     cancelPhotoSelection,
     handleProfilePhotoUpload,
     handleRemovePhoto,
+    showRemoveConfirm,
+    setShowRemoveConfirm,
   };
 };
 

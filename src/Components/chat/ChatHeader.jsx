@@ -1,31 +1,32 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, MoreVertical } from "lucide-react";
+import { ArrowLeft, MoreVertical, UserRound } from "lucide-react";
 import { BASE_URL } from "../../utils/constants";
 
-
-
 const formatLastSeen = (timestamp) => {
-  const diffMinutes = Math.round(
-    (Date.now() - new Date(timestamp).getTime()) / 60000
+  const date = new Date(timestamp);
+
+  if (Number.isNaN(date.getTime())) return "Offline";
+
+  const diffMinutes = Math.max(
+    0,
+    Math.floor((Date.now() - date.getTime()) / 60000)
   );
 
   if (diffMinutes < 1) return "just now";
   if (diffMinutes < 60) return `${diffMinutes} min ago`;
 
-  const diffHours = Math.round(diffMinutes / 60);
+  const diffHours = Math.floor(diffMinutes / 60);
 
   if (diffHours < 24) return `${diffHours}h ago`;
 
-  return new Date(timestamp).toLocaleDateString();
+  return date.toLocaleDateString();
 };
 
 const getProfileImageUrl = (profilePic) => {
   if (!profilePic) return null;
 
-  if (profilePic.startsWith("http")) {
-    return profilePic;
-  }
+  if (profilePic.startsWith("http")) return profilePic;
 
   return `${BASE_URL}${profilePic}`;
 };
@@ -34,116 +35,134 @@ export default function ChatHeader({ targetUser, targetUserID, onBack }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
 
-  // Yahan route path ko /user
   const profileUrl = `/user/${targetUserID}`;
 
+  const fullName = targetUser
+    ? `${targetUser.firstName || ""} ${targetUser.lastName || ""}`.trim()
+    : "";
+
+  const initials = `${targetUser?.firstName?.[0] || ""}${
+    targetUser?.lastName?.[0] || ""
+  }`;
+
+  const profileImage = getProfileImageUrl(targetUser?.profilePic);
+
+  const isOnline = targetUser?.isOnline === true;
+
+  const statusText =
+    typeof targetUser?.isOnline === "boolean"
+      ? isOnline
+        ? "Online"
+        : targetUser?.lastSeenAt
+          ? `Last seen ${formatLastSeen(targetUser.lastSeenAt)}`
+          : "Offline"
+      : targetUser?.skills?.[0]
+        ? `${targetUser.skills[0]} developer`
+        : "CodeCircle member";
+
   return (
-    <div className="flex shrink-0 items-center justify-between border-b border-[#EAE1D3] bg-white px-4 py-3 sm:px-6 z-10">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="relative z-20 flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-6">
+      {/* Left section */}
+      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         <button
+          type="button"
           onClick={onBack}
-          aria-label="Back"
-          className="shrink-0 rounded-lg p-2 -ml-2 text-[#8A8178] transition hover:bg-[#FBF6EF] hover:text-[#2B2A28]"
+          aria-label="Go back"
+          className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft size={21} />
         </button>
 
-        {/* Clickable Profile Section (Avatar + Name) */}
+        {/* User information */}
         <button
+          type="button"
           onClick={() => navigate(profileUrl)}
-          className="flex items-center gap-3 text-left transition-opacity hover:opacity-80 focus:outline-none"
+          className="flex min-w-0 items-center gap-3 text-left focus:outline-none"
         >
-          {/* Avatar based on image_8c2408.png */}
-         <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-white shadow-sm">
-  {getProfileImageUrl(targetUser?.profilePic) ? (
-    <img
-      src={getProfileImageUrl(targetUser.profilePic)}
-      alt={`${targetUser?.firstName || ""} ${targetUser?.lastName || ""}`}
-      className="h-full w-full object-cover"
-    />
-  ) : (
-    <div className="flex h-full w-full items-center justify-center bg-[#5B8C6E] text-lg font-bold uppercase tracking-wide text-white">
-      {targetUser?.firstName?.[0] || ""}
-      {targetUser?.lastName?.[0] || ""}
-    </div>
-  )}
-</div>
+          {/* Avatar */}
+          <div className="relative h-11 w-11 shrink-0">
+            <div className="h-full w-full overflow-hidden rounded-full border border-slate-200 bg-blue-50">
+              {profileImage ? (
+                <img
+                  src={profileImage}
+                  alt={fullName || "User profile"}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-blue-100 text-sm font-bold uppercase text-blue-700">
+                  {initials || <UserRound size={20} />}
+                </div>
+              )}
+            </div>
 
+            {typeof targetUser?.isOnline === "boolean" && (
+              <span
+                className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white ${
+                  isOnline ? "bg-emerald-500" : "bg-slate-400"
+                }`}
+              />
+            )}
+          </div>
+
+          {/* Name and status */}
           <div className="min-w-0">
-            <p className="truncate text-base font-bold text-[#2B2A28] capitalize tracking-tight">
-              {targetUser
-                ? `${targetUser.firstName} ${targetUser.lastName}`
-                : "Loading..."}
+            <p className="truncate text-[15px] font-semibold capitalize tracking-tight text-slate-900 transition hover:text-blue-600">
+              {fullName || "Loading..."}
             </p>
 
-            {/* Online Status / Role */}
-            {typeof targetUser?.isOnline === "boolean" ? (
+            <div className="mt-0.5 flex items-center gap-1.5">
+              {isOnline && (
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              )}
+
               <p
-                className={`text-xs ${
-                  targetUser.isOnline ? "text-[#5B8C6E]" : "text-[#8A8178]"
+                className={`truncate text-xs ${
+                  isOnline
+                    ? "font-medium text-emerald-600"
+                    : "text-slate-500"
                 }`}
               >
-                {targetUser.isOnline
-                  ? "Online"
-                  : targetUser.lastSeenAt
-                    ? `Last seen ${formatLastSeen(targetUser.lastSeenAt)}`
-                    : "Offline"}
+                {statusText}
               </p>
-            ) : (
-              targetUser?.skills?.[0] && (
-                <p className="truncate text-xs text-[#8A8178] capitalize">
-                  {targetUser.skills[0]} developer
-                </p>
-              )
-            )}
+            </div>
           </div>
         </button>
       </div>
 
+      {/* Right section */}
       <div className="relative shrink-0">
         <button
+          type="button"
           onClick={() => setMenuOpen((open) => !open)}
           aria-label="More options"
-          className="rounded-lg p-2 text-[#8A8178] transition hover:bg-[#FBF6EF] hover:text-[#2B2A28]"
+          aria-expanded={menuOpen}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          <MoreVertical className="h-5 w-5" />
+          <MoreVertical size={21} />
         </button>
 
         {menuOpen && (
-          <div
-            onMouseLeave={() => setMenuOpen(false)}
-            className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-xl border border-[#EAE1D3] bg-white py-1 shadow-lg"
-          >
-            <Link
-              to={profileUrl}
+          <>
+            <button
+              type="button"
+              aria-label="Close menu"
+              className="fixed inset-0 z-10 cursor-default"
               onClick={() => setMenuOpen(false)}
-              className="block w-full px-4 py-2.5 text-left text-sm font-medium text-[#2B2A28] transition hover:bg-[#F3E9DC]"
-            >
-              View Profile
-            </Link>
+            />
 
-            <button
-              disabled
-              className="block w-full cursor-not-allowed px-4 py-2.5 text-left text-sm text-[#8A8178]/50"
-            >
-              Search Messages
-            </button>
-            <button
-              disabled
-              className="block w-full cursor-not-allowed px-4 py-2.5 text-left text-sm text-[#8A8178]/50"
-            >
-              Clear Chat
-            </button>
-            <button
-              disabled
-              className="block w-full cursor-not-allowed px-4 py-2.5 text-left text-sm text-[#C4483D]/50"
-            >
-              Block User
-            </button>
-          </div>
+            <div className="absolute right-0 top-full z-20 mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-200/60">
+              <Link
+                to={profileUrl}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+              >
+                <UserRound size={17} />
+                View Profile
+              </Link>
+            </div>
+          </>
         )}
       </div>
-    </div>
+    </header>
   );
 }
-

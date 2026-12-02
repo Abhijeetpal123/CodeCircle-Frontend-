@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Search, X, Users, AlertCircle } from "lucide-react";
+import {
+  Search,
+  X,
+  Users,
+  AlertCircle,
+  Compass,
+} from "lucide-react";
+
 import UserCard from "./UserCard";
 import useDebounce from "../hooks/useDebounce";
 import useFeedUsers from "../hooks/useFeedUsers";
@@ -9,153 +16,224 @@ import DiscoverSidebar from "./DiscoverSidebar";
 export default function Feed() {
   const [search, setSearch] = useState("");
 
-  // Handles search debouncing
   const debouncedSearch = useDebounce(search, 500);
 
-  // Handles fetching developers
-  const { users, setUsers, loading, error } = useFeedUsers(debouncedSearch);
+  const { users, setUsers, loading, error } =
+    useFeedUsers(debouncedSearch);
 
-  // Handles connection requests
   const { requestLoading, handleRequest } = useFeedActions(setUsers);
 
   return (
-    <main className="min-h-screen w-full min-w-0 overflow-x-hidden bg-(--color-background) px-5 py-8 font-sans">
+    <main className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
       <style>{`
         @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to { opacity: 1; transform: translateY(0); }
+          from {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
+
         @keyframes shimmer {
-          0% { background-position: -400px 0; }
-          100% { background-position: 400px 0; }
+          0% {
+            background-position: -400px 0;
+          }
+          100% {
+            background-position: 400px 0;
+          }
         }
+
         .shimmer-bg {
-         background: linear-gradient(
-  90deg,
-  #F1F5F9 0%,
-  #FFFFFF 50%,
-  #F1F5F9 100%
-);
+          background: linear-gradient(
+            90deg,
+            #f1f5f9 0%,
+            #ffffff 50%,
+            #f1f5f9 100%
+          );
           background-size: 800px 100%;
           animation: shimmer 1.4s infinite linear;
         }
       `}</style>
 
-      <div className="mx-auto mb-10 max-w-2xl text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-(--color-text-primary)">
-          Discover Developers
-        </h1>
+      <div className="mx-auto max-w-[1500px]">
 
-        <p className="mt-2 text-sm text-(--color-text-primary)">
-          Find developers, share ideas, and build connections.
-        </p>
+        {/* Page Header */}
+        <header className="mb-8">
+          <div className="flex items-center gap-2 text-sm font-semibold text-blue-600">
+            <Compass className="h-4 w-4" />
+            Developer Community
+          </div>
 
-        <div className="relative mx-auto mt-6 max-w-xl">
-          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-(--color-text-primary)" />
+          <div className="mt-2 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                Discover Developers
+              </h1>
 
-          <input
-            type="text"
-            placeholder="Search developers by name or skill..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-(--color-border) bg-white py-3 pl-12 pr-10 text-sm text-(--color-text-primary) outline-none transition focus:border-(--color-primary) focus:ring-4 focus:ring-blue-500/10"
-          />
-
-          {search && (
-            <button
-              onClick={() => setSearch("")}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-(--color-text-primary) hover:text-(--color-text-primary)"
-            >
-              <X size={17} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="mx-auto grid max-w-375 grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-        {/* LEFT SIDE: Developers */}
-        <section className="min-w-0">
-          {error && (
-            <div className="mx-auto flex max-w-md flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-red-600">
-              <AlertCircle className="mb-2 h-8 w-8" />
-              <p className="text-sm font-medium">{error}</p>
-            </div>
-          )}
-
-          {loading && !error ? (
-            <div className="grid w-full grid-cols-1 items-stretch gap-5 sm:grid-cols-2 2xl:grid-cols-3">
-              {[...Array(8)].map((_, i) => (
-                <div
-                  key={i}
-                  className="flex h-80 flex-col rounded-xl border border-(--color-border) bg-white p-5"
-                >
-                  <div className="shimmer-bg mx-auto h-16 w-16 rounded-full" />
-                  <div className="shimmer-bg mx-auto mt-4 h-4 w-3/4 rounded-full" />
-                  <div className="shimmer-bg mx-auto mt-2 h-3 w-1/2 rounded-full" />
-                  <div className="mt-6 space-y-2">
-                    <div className="shimmer-bg h-3 w-full rounded-full" />
-                    <div className="shimmer-bg h-3 w-5/6 rounded-full" />
-                  </div>
-                  <div className="mt-auto flex gap-2 pt-5">
-                    <div className="shimmer-bg h-10 flex-1 rounded-lg" />
-                    <div className="shimmer-bg h-10 flex-1 rounded-lg" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : !error && users.length === 0 ? (
-            <div className="mx-auto mt-16 flex max-w-sm flex-col items-center rounded-xl border border-(--color-border) bg-white p-10 text-center">
-              <Users className="h-10 w-10 text-slate-400" />
-              <h3 className="mt-6 text-xl font-bold text-slate-900">
-                No developers found
-              </h3>
-              <p className="mt-2 text-sm text-slate-500">
-                {debouncedSearch
-                  ? `We couldn't find anyone matching "${debouncedSearch}".`
-                  : "You're all caught up! Check back later for new developers."}
+              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+                Find people with similar interests, explore their skills,
+                and build meaningful connections with fellow developers.
               </p>
             </div>
-          ) : !error ? (
-            <div className="grid w-full grid-cols-1 items-stretch gap-5 sm:grid-cols-2 2xl:grid-cols-3">
-              {users.map((user, i) => {
-                const isActionLoading = requestLoading === user._id;
 
-                return (
-                  <div
-                    key={user._id}
-                    style={{
-                      animation: "fadeInUp 0.5s ease-out both",
-                      animationDelay: `${i * 70}ms`,
-                    }}
-                  >
-                    <UserCard user={user} index={i}>
-                      <button
-                        disabled={isActionLoading}
-                        onClick={() => handleRequest("ignored", user._id)}
-                        className="flex-1 rounded-lg border border-(--color-border) bg-white px-3 py-2 text-sm font-medium text-[var(--color-text-secondary)] transition hover:bg-slate-50 disabled:opacity-50"
-                      >
-                        {isActionLoading ? "..." : "Ignore"}
-                      </button>
+            {/* Search */}
+            <div className="relative w-full lg:max-w-md">
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
 
-                      <button
-                        disabled={isActionLoading}
-                        onClick={() => handleRequest("interested", user._id)}
-                        className="flex-1 rounded-lg bg-[var(--color-primary)] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
-                      >
-                        {isActionLoading ? "Sending..." : "Interested"}
-                      </button>
-                    </UserCard>
-                  </div>
-                );
-              })}
+              <input
+                type="text"
+                placeholder="Search by name or skill..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-12 pr-11 text-sm text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X size={17} />
+                </button>
+              )}
             </div>
-          ) : null}
-        </section>
+          </div>
+        </header>
 
-        {/* RIGHT SIDE: Sidebar */}
-        <div className="hidden xl:block">
-          <DiscoverSidebar onTopicSelect={setSearch}
-          activeTopic={search} />
+        {/* Main Layout */}
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+
+          {/* Developer Results */}
+          <section className="min-w-0">
+
+            {/* Error State */}
+            {error && (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-red-100 bg-white px-6 py-12 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
+                  <AlertCircle className="h-6 w-6 text-red-500" />
+                </div>
+
+                <h3 className="mt-4 font-semibold text-slate-900">
+                  Something went wrong
+                </h3>
+
+                <p className="mt-2 text-sm text-red-500">
+                  {error}
+                </p>
+              </div>
+            )}
+
+            {/* Loading State */}
+            {loading && !error ? (
+              <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 2xl:grid-cols-3">
+                {[...Array(6)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="flex min-h-[310px] flex-col rounded-2xl border border-slate-200 bg-white p-5"
+                  >
+                    <div className="shimmer-bg mx-auto h-16 w-16 rounded-full" />
+
+                    <div className="shimmer-bg mx-auto mt-4 h-4 w-3/4 rounded-full" />
+
+                    <div className="shimmer-bg mx-auto mt-2 h-3 w-1/2 rounded-full" />
+
+                    <div className="mt-6 space-y-3">
+                      <div className="shimmer-bg h-3 w-full rounded-full" />
+                      <div className="shimmer-bg h-3 w-5/6 rounded-full" />
+                    </div>
+
+                    <div className="mt-auto flex gap-3 pt-6">
+                      <div className="shimmer-bg h-10 flex-1 rounded-xl" />
+                      <div className="shimmer-bg h-10 flex-1 rounded-xl" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : !error && users.length === 0 ? (
+
+              /* Empty State */
+              <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50">
+                  <Users className="h-8 w-8 text-blue-600" />
+                </div>
+
+                <h3 className="mt-5 text-lg font-bold text-slate-900">
+                  No developers found
+                </h3>
+
+                <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                  {debouncedSearch
+                    ? `We couldn't find anyone matching "${debouncedSearch}". Try searching with another name or skill.`
+                    : "You're all caught up! Check back later for new developers."}
+                </p>
+
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="mt-5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                  >
+                    Clear search
+                  </button>
+                )}
+              </div>
+            ) : !error ? (
+
+              /* Developer Cards */
+              <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 2xl:grid-cols-3">
+                {users.map((user, i) => {
+                  const isActionLoading = requestLoading === user._id;
+
+                  return (
+                    <div
+                      key={user._id}
+                      style={{
+                        animation: "fadeInUp 0.4s ease-out both",
+                        animationDelay: `${Math.min(i * 60, 360)}ms`,
+                      }}
+                    >
+                      <UserCard user={user} index={i}>
+                        <button
+                          type="button"
+                          disabled={isActionLoading}
+                          onClick={() =>
+                            handleRequest("ignored", user._id)
+                          }
+                          className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isActionLoading ? "..." : "Ignore"}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isActionLoading}
+                          onClick={() =>
+                            handleRequest("interested", user._id)
+                          }
+                          className="flex-1 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isActionLoading ? "Sending..." : "Connect"}
+                        </button>
+                      </UserCard>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+          </section>
+
+          {/* Sidebar */}
+          <aside className="min-w-0">
+            <DiscoverSidebar
+              onTopicSelect={setSearch}
+              activeTopic={search}
+            />
+          </aside>
         </div>
       </div>
     </main>

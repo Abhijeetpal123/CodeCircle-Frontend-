@@ -17,10 +17,10 @@ export default function Chat() {
 
   const [message, setMessage] = useState("");
 
-  // Custom hook: User Data
+  // User data
   const { currentUsers, targetUser } = useChatUsers(targetUserID);
 
-  // Custom hook: Chat History
+  // Chat history
   const {
     messages,
     setMessages,
@@ -30,63 +30,64 @@ export default function Chat() {
     getChatHistory,
   } = useChatHistory(currentUsers?._id, targetUserID);
 
-  // Custom hook: Socket Communication
+  // Socket communication
   const { sendMessage } = useChatSocket(
     currentUsers?._id,
     targetUserID,
-    setMessages
+    setMessages,
   );
 
-  // Custom hook: Conversation Starters
-  const {
-    starters,
-    isLoadingStarters,
-    startersError,
-    generateStarters,
-  } = useConversationStarters(targetUserID);
+  // AI conversation starters
+  const { starters, isLoadingStarters, startersError, generateStarters } =
+    useConversationStarters(targetUserID);
 
   // Send message
   const handleSend = () => {
-    if (!message.trim()) return;
+    const trimmedMessage = message.trim();
 
-    const sent = sendMessage(message);
+    if (!trimmedMessage) return;
+
+    const sent = sendMessage(trimmedMessage);
 
     if (sent) {
       setMessage("");
     }
   };
 
+  const isHistoryReady = !isLoadingHistory && historyTargetId === targetUserID;
+
   return (
-    <main className="flex h-dvh flex-col bg-[#FBF6EF] font-sans text-[#2B2A28]">
+    <main className="flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-50 font-sans text-slate-900">
+      {/* Chat header */}
       <ChatHeader
         targetUser={targetUser}
         targetUserID={targetUserID}
         onBack={() => navigate(-1)}
       />
 
+      {/* Messages */}
       <MessageList
         messages={messages}
         currentUserId={currentUsers?._id}
         currentUser={currentUsers}
         targetUser={targetUser}
-        isLoading={isLoadingHistory || historyTargetId !== targetUserID}
+        isLoading={!isHistoryReady}
         error={historyError}
         onRetry={getChatHistory}
       />
 
-      {!isLoadingHistory &&
-        historyTargetId === targetUserID &&
-        !historyError &&
-        messages.length === 0 && (
-          <ConversationStarters
-            starters={starters}
-            isLoading={isLoadingStarters}
-            error={startersError}
-            onGenerate={generateStarters}
-            onPick={(text) => setMessage(text)}
-          />
-        )}
+      {/* AI conversation starters */}
+      {isHistoryReady && !historyError && messages.length === 0 && (
+        <ConversationStarters
+          starters={starters}
+          isLoading={isLoadingStarters}
+          error={startersError}
+          onGenerate={generateStarters}
+          onPick={setMessage}
+        />
+      )}
 
+      {/* Message composer */}
       <ChatInput
         message={message}
         setMessage={setMessage}

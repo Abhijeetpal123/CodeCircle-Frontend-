@@ -1,3 +1,4 @@
+
 const PersonalInfo = ({
   isEditing,
   editProfile,
@@ -5,63 +6,78 @@ const PersonalInfo = ({
   isSaving,
   profile,
 }) => {
+  const inputClass =
+    "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:opacity-50";
+
+  const labelClass =
+    "flex flex-col gap-1.5 text-xs font-semibold text-slate-600";
+
   return (
-    <div className="mt-4 text-center">
-      {" "}
+    <div className="mt-5 text-center">
       {isEditing ? (
-        <div className="grid grid-cols-2 gap-3 text-left">
-          {" "}
-          <label className="flex flex-col gap-1.5 text-xs font-medium text-[#8A8178]">
-            {" "}
-            First name{" "}
+        <div className="grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
+          <label className={labelClass}>
+            First name
             <input
               type="text"
               value={editProfile.firstName || ""}
               onChange={(e) =>
-                setEditProfile({ ...editProfile, firstName: e.target.value })
+                setEditProfile({
+                  ...editProfile,
+                  firstName: e.target.value,
+                })
               }
               disabled={isSaving}
-              className="rounded-xl border border-[#EAE1D3] bg-[#FBF6EF] px-3 py-2 text-sm text-[#2B2A28] outline-none transition focus:border-[#5B8C6E] focus:ring-2 focus:ring-[#5B8C6E]/30 disabled:opacity-50"
-            />{" "}
-          </label>{" "}
-          <label className="flex flex-col gap-1.5 text-xs font-medium text-[#8A8178]">
-            {" "}
-            Last name{" "}
+              className={inputClass}
+            />
+          </label>
+
+          <label className={labelClass}>
+            Last name
             <input
               type="text"
               value={editProfile.lastName || ""}
               onChange={(e) =>
-                setEditProfile({ ...editProfile, lastName: e.target.value })
+                setEditProfile({
+                  ...editProfile,
+                  lastName: e.target.value,
+                })
               }
               disabled={isSaving}
-              className="rounded-xl border border-[#EAE1D3] bg-[#FBF6EF] px-3 py-2 text-sm text-[#2B2A28] outline-none transition focus:border-[#5B8C6E] focus:ring-2 focus:ring-[#5B8C6E]/30 disabled:opacity-50"
-            />{" "}
-          </label>{" "}
+              className={inputClass}
+            />
+          </label>
         </div>
       ) : (
-        <h2 className="text-2xl font-bold text-[#2B2A28]">
-          {" "}
-          {profile.firstName} {profile.lastName}{" "}
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+          {profile.firstName} {profile.lastName}
         </h2>
-      )}{" "}
+      )}
+
       {isEditing ? (
-        <input
-          type="number"
-          value={editProfile.age || ""}
-          onChange={(e) =>
-            setEditProfile({ ...editProfile, age: e.target.value })
-          }
-          disabled={isSaving}
-          placeholder="Age"
-          className="mt-3 w-32 rounded-xl border border-[#EAE1D3] bg-[#FBF6EF] px-3 py-2 text-center text-sm text-[#2B2A28] outline-none transition focus:border-[#5B8C6E] focus:ring-2 focus:ring-[#5B8C6E]/30 disabled:opacity-50"
-        />
+        <div className="mt-4">
+          <input
+            type="number"
+            value={editProfile.age || ""}
+            onChange={(e) =>
+              setEditProfile({
+                ...editProfile,
+                age: e.target.value,
+              })
+            }
+            disabled={isSaving}
+            placeholder="Age"
+            min="1"
+            className="w-32 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-center text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:opacity-50"
+          />
+        </div>
       ) : (
-        <p className="mt-1 text-sm text-[#756F68]">
-          {" "}
-          {profile.age ? `${profile.age} years old` : "Age not added yet"}{" "}
+        <p className="mt-2 text-sm text-slate-500">
+          {profile.age ? `${profile.age} years old` : "Age not added yet"}
         </p>
-      )}{" "}
+      )}
     </div>
   );
 };
+
 export default PersonalInfo;

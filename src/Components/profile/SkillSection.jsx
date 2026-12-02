@@ -9,8 +9,9 @@ const SkillsSection = ({
 }) => {
   return (
     <section>
-      <h3 className="flex items-center gap-2 text-lg font-bold text-[#2B2A28]">
-        <Sparkles className="h-4 w-4 text-[#5B8C6E]" />
+      {/* Section Header */}
+      <h3 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+        <Sparkles className="h-5 w-5 text-blue-600" />
         Skills
       </h3>
 
@@ -29,9 +30,10 @@ const SkillsSection = ({
               })
             }
             disabled={isSaving}
-            className="mt-3 w-full rounded-xl border border-[#EAE1D3] bg-[#FBF6EF] px-3 py-2 text-sm text-[#2B2A28] outline-none transition focus:border-[#5B8C6E] focus:ring-2 focus:ring-[#5B8C6E]/30 disabled:opacity-50"
+            className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:opacity-50"
           />
-          <p className="mt-1.5 text-xs text-[#8A8178]">
+
+          <p className="mt-2 text-xs text-slate-400">
             Separate each skill with a comma.
           </p>
         </>
@@ -40,14 +42,14 @@ const SkillsSection = ({
           {profile.skills.map((skill) => (
             <span
               key={skill}
-              className="rounded-full bg-[#F3E9DC] px-3 py-1.5 text-sm font-medium text-[#5B8C6E]"
+              className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition hover:border-blue-200 hover:bg-blue-100"
             >
               {skill}
             </span>
           ))}
         </div>
       ) : (
-        <p className="mt-3 text-sm text-[#756F68]">
+        <p className="mt-3 text-sm text-slate-400 italic">
           No skills added yet.
         </p>
       )}

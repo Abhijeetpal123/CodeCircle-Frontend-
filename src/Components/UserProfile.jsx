@@ -1,7 +1,12 @@
+
 import { useParams } from "react-router-dom";
-import { FileText, Sparkles, GraduationCap } from "lucide-react";
+import {
+  FileText,
+  Sparkles,
+  GraduationCap,
+  UserRound,
+} from "lucide-react";
 import useUserProfile from "../hooks/useUserProfile";
-const avatarColors = ["#5B8C6E", "#E8624F", "#E8A94C"];
 
 export default function UserProfile() {
   const { userId } = useParams();
@@ -10,127 +15,184 @@ export default function UserProfile() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FBF6EF]">
-        <p className="text-sm text-[#756F68]">Loading profile...</p>
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="w-full max-w-2xl animate-pulse rounded-3xl border border-slate-200 bg-white p-8">
+          <div className="mx-auto h-24 w-24 rounded-full bg-slate-200" />
+          <div className="mx-auto mt-5 h-6 w-40 rounded-lg bg-slate-200" />
+          <div className="mx-auto mt-3 h-4 w-24 rounded-lg bg-slate-100" />
+          <div className="mt-10 space-y-4">
+            <div className="h-5 w-24 rounded bg-slate-200" />
+            <div className="h-4 w-full rounded bg-slate-100" />
+            <div className="h-4 w-4/5 rounded bg-slate-100" />
+          </div>
+        </div>
       </main>
     );
   }
 
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FBF6EF]">
-        <p className="text-sm text-[#C4483D]">{error}</p>
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="w-full max-w-md rounded-2xl border border-red-100 bg-white p-8 text-center shadow-sm">
+          <p className="font-semibold text-slate-900">
+            Unable to load profile
+          </p>
+          <p className="mt-2 text-sm text-red-600">{error}</p>
+        </div>
       </main>
     );
   }
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="text-center">
+          <UserRound className="mx-auto h-10 w-10 text-slate-300" />
+          <h2 className="mt-3 text-lg font-semibold text-slate-800">
+            Profile not found
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            This profile may no longer be available.
+          </p>
+        </div>
+      </main>
+    );
+  }
 
-  const avatarColor = avatarColors[0];
+  const fullName = `${user.firstName || ""} ${user.lastName || ""}`.trim();
+
+  const initials =
+    `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase() ||
+    "?";
 
   return (
-    <main className="min-h-screen bg-[#FBF6EF] px-4 py-10">
-      <div className="mx-auto max-w-2xl">
-        <div className="rounded-3xl bg-white p-8 shadow-xl shadow-[#E8624F]/10">
-          {/* Avatar */}
-          <div
-            className="mx-auto flex h-24 w-24 items-center justify-center rounded-full text-2xl font-bold text-white"
-            style={{ backgroundColor: avatarColor }}
-          >
-            {user.firstName?.[0]}
-            {user.lastName?.[0]}
-          </div>
+    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
+      <div className="mx-auto max-w-3xl">
+        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          {/* Profile Header */}
+          <div className="h-28 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-500 sm:h-36" />
 
-          {/* Name + age */}
-          <div className="mt-5 text-center">
-            <h1 className="text-2xl font-bold text-[#2B2A28]">
-              {user.firstName} {user.lastName}
-            </h1>
-            <p className="mt-1 text-sm text-[#756F68]">
-              {user.age ? `${user.age} years old` : "Age not added yet"}
-            </p>
-          </div>
-
-          <div className="my-8 border-t border-[#EAE1D3]" />
-
-          {/* About */}
-          <section>
-            <h3 className="flex items-center gap-2 text-lg font-bold text-[#2B2A28]">
-              <FileText className="h-4 w-4 text-[#5B8C6E]" />
-              About
-            </h3>
-            <p className="mt-1 text-sm text-[#756F68]">
-              {user.about ||
-                "This developer hasn't added an About section yet."}
-            </p>
-          </section>
-
-          <div className="my-8 border-t border-[#EAE1D3]" />
-
-          {/* Skills */}
-          <section>
-            <h3 className="flex items-center gap-2 text-lg font-bold text-[#2B2A28]">
-              <Sparkles className="h-4 w-4 text-[#5B8C6E]" />
-              Skills
-            </h3>
-            {user.skills?.length > 0 ? (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {user.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-full bg-[#F3E9DC] px-3 py-1.5 text-sm font-medium text-[#5B8C6E]"
-                  >
-                    {skill}
-                  </span>
-                ))}
+          <div className="px-5 pb-8 sm:px-8">
+            {/* Avatar */}
+            <div className="-mt-14 flex justify-center sm:-mt-16">
+              <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-blue-100 text-3xl font-bold text-blue-700 shadow-md sm:h-32 sm:w-32">
+                {user.profilePic ? (
+                  <img
+                    src={user.profilePic}
+                    alt={fullName || "Profile"}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  initials
+                )}
               </div>
-            ) : (
-              <p className="mt-3 text-sm text-[#756F68]">
-                No skills added yet.
-              </p>
-            )}
-          </section>
+            </div>
 
-          {/* Education, only shown if the profile actually has any */}
-          {user.education?.length > 0 && (
-            <>
-              <div className="my-8 border-t border-[#EAE1D3]" />
-              <section>
-                <h3 className="flex items-center gap-2 text-lg font-bold text-[#2B2A28]">
-                  <GraduationCap className="h-4 w-4 text-[#5B8C6E]" />
-                  Education
-                </h3>
-                <div className="mt-4 space-y-4">
-                  {user.education.map((edu, index) => (
-                    <div
-                      key={edu._id || index}
-                      className="border-l-2 border-[#E8624F]/30 pl-4"
+            {/* Name and Basic Information */}
+            <div className="mt-4 text-center">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                {fullName || "Unnamed Developer"}
+              </h1>
+
+              <p className="mt-2 text-sm text-slate-500">
+                {user.age
+                  ? `${user.age} years old`
+                  : "Age not added yet"}
+              </p>
+            </div>
+
+            {/* Divider */}
+            <div className="my-8 border-t border-slate-100" />
+
+            {/* About */}
+            <section>
+              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+                <FileText className="h-5 w-5 text-blue-600" />
+                About
+              </h2>
+
+              <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
+                {user.about ||
+                  "This developer hasn't added an About section yet."}
+              </p>
+            </section>
+
+            <div className="my-8 border-t border-slate-100" />
+
+            {/* Skills */}
+            <section>
+              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+                <Sparkles className="h-5 w-5 text-blue-600" />
+                Skills
+              </h2>
+
+              {user.skills?.length > 0 ? (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {user.skills.map((skill, index) => (
+                    <span
+                      key={`${skill}-${index}`}
+                      className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700"
                     >
-                      <h4 className="font-bold text-[#2B2A28]">
-                        {edu.degree}
-                        {edu.fieldOfStudy && `, ${edu.fieldOfStudy}`}
-                      </h4>
-                      {edu.institution && (
-                        <p className="text-sm font-medium text-[#5B8C6E]">
-                          {edu.institution}
-                        </p>
-                      )}
-                      {(edu.startYear || edu.endYear) && (
-                        <p className="text-xs text-[#8A8178]">
-                          {edu.startYear || "—"} – {edu.endYear || "Present"}
-                        </p>
-                      )}
-                      {edu.description && (
-                        <p className="mt-1 text-sm text-[#756F68]">
-                          {edu.description}
-                        </p>
-                      )}
-                    </div>
+                      {skill}
+                    </span>
                   ))}
                 </div>
-              </section>
-            </>
-          )}
+              ) : (
+                <p className="mt-3 text-sm text-slate-400">
+                  No skills added yet.
+                </p>
+              )}
+            </section>
+
+            {/* Education */}
+            {user.education?.length > 0 && (
+              <>
+                <div className="my-8 border-t border-slate-100" />
+
+                <section>
+                  <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+                    <GraduationCap className="h-5 w-5 text-blue-600" />
+                    Education
+                  </h2>
+
+                  <div className="mt-5 space-y-5">
+                    {user.education.map((edu, index) => (
+                      <div
+                        key={edu._id || index}
+                        className="relative border-l-2 border-blue-100 pl-5"
+                      >
+                        <div className="absolute -left-[5px] top-1 h-2 w-2 rounded-full bg-blue-600 ring-4 ring-blue-50" />
+
+                        <h3 className="font-semibold text-slate-900">
+                          {edu.degree}
+                          {edu.fieldOfStudy && `, ${edu.fieldOfStudy}`}
+                        </h3>
+
+                        {edu.institution && (
+                          <p className="mt-1 text-sm font-medium text-blue-700">
+                            {edu.institution}
+                          </p>
+                        )}
+
+                        {(edu.startYear || edu.endYear) && (
+                          <p className="mt-1 text-xs text-slate-400">
+                            {edu.startYear || "—"} –{" "}
+                            {edu.endYear || "Present"}
+                          </p>
+                        )}
+
+                        {edu.description && (
+                          <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
+                            {edu.description}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </main>

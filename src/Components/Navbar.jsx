@@ -12,13 +12,11 @@ import {
   UserRound,
 } from "lucide-react";
 
-import useNavbarAuth from "../hooks/useNavbarAuth";
 import { BASE_URL } from "../utils/constants";
 
-export default function Navbar() {
+// Auth state now comes from Body.jsx as props (no hook call here anymore)
+export default function Navbar({ isLoggedIn, user, handleLogOut }) {
   const location = useLocation();
-
-  const { isLoggedIn, user, handleLogOut } = useNavbarAuth();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -44,15 +42,16 @@ export default function Navbar() {
     `${user?.firstName?.[0] || ""}${user?.lastName?.[0] || ""}`.toUpperCase() ||
     "U";
 
+  /* ---------------- Logged OUT ---------------- */
   if (!isLoggedIn) {
     return (
-      <header className="sticky top-0 z-50 border-b border-(--color-border) bg-white">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <header className="sticky top-0 z-50 h-18 w-full border-b border-(--color-border) bg-white">
+        <nav className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="text-xl font-bold text-slate-900">
             CodeCircle<span className="text-blue-600">.</span>
           </Link>
 
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3 sm:gap-5">
             <Link
               to="/login"
               className="text-sm font-medium text-slate-600 hover:text-blue-600"
@@ -62,7 +61,7 @@ export default function Navbar() {
 
             <Link
               to="/signup"
-              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 sm:px-5 sm:py-2.5"
             >
               Sign up
             </Link>
@@ -72,6 +71,7 @@ export default function Navbar() {
     );
   }
 
+  /* ---------------- Logged IN ---------------- */
   return (
     <>
       {/* Desktop Sidebar */}
@@ -115,7 +115,7 @@ export default function Navbar() {
       </aside>
 
       {/* Topbar */}
-      <header className="fixed left-0 right-0 top-0 z-30 flex h-18 items-center justify-between border-b border-[var(--color-border)] bg-white px-5 md:left-60 md:px-8">
+      <header className="fixed left-0 right-0 top-0 z-30 flex h-18 items-center justify-between border-b border-(--color-border) bg-white px-5 md:left-60 md:px-8">
         <div className="flex items-center gap-3">
           {/* Mobile menu button */}
           <button
@@ -200,8 +200,14 @@ export default function Navbar() {
 
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <div className="fixed inset-0 top-[72px] z-40 bg-black/20 md:hidden">
-          <aside className="h-full w-72 border-r border-slate-200 bg-white p-5">
+        <div
+          className="fixed inset-0 top-18 z-40 bg-black/20 md:hidden"
+          onClick={() => setIsMenuOpen(false)}
+        >
+          <aside
+            className="h-full w-72 max-w-[85vw] border-r border-slate-200 bg-white p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
             <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
               Workspace
             </p>

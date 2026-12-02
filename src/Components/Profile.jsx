@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+  import { useEffect, useState } from "react";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { AlertCircle } from "lucide-react";
@@ -14,11 +14,9 @@ import ProfileActions from "./profile/ProfileActions";
 import useProfileData from "../hooks/useProfileData";
 import useProfilePhoto from "../hooks/useProfilePhoto";
 
-const avatarColors = ["#5B8C6E", "#E8624F", "#E8A94C"];
-
 export default function Profile() {
   // Profile data hook
-  const { profile, setProfile, loadError } = useProfileData();
+  const { profile, setProfile, loading, loadError } = useProfileData();
 
   // Profile photo hook
   const {
@@ -82,7 +80,7 @@ export default function Profile() {
   // Remove education
   const removeEducation = (index) => {
     const updatedEducation = (editProfile.education || []).filter(
-      (_, i) => i !== index,
+      (_, i) => i !== index
     );
 
     setEditProfile({
@@ -106,8 +104,6 @@ export default function Profile() {
         education: (editProfile.education || []).map(({ ...edu }) => edu),
       };
 
-      console.log("Sending to API:", updatedData);
-
       await axios.patch(`${BASE_URL}/profile/edit`, updatedData, {
         withCredentials: true,
       });
@@ -120,7 +116,7 @@ export default function Profile() {
       setSaveError(
         err.response?.data?.message ||
           err.response?.data ||
-          "Couldn't save your changes. Try again.",
+          "Couldn't save your changes. Try again."
       );
     } finally {
       setIsSaving(false);
@@ -143,7 +139,7 @@ export default function Profile() {
         {},
         {
           withCredentials: true,
-        },
+        }
       );
 
       setEditProfile((prev) => ({
@@ -154,7 +150,7 @@ export default function Profile() {
       console.error(err.response?.data || err.message);
 
       setBioError(
-        err.response?.data?.message || "Couldn't generate bio. Try again.",
+        err.response?.data?.message || "Couldn't generate bio. Try again."
       );
     } finally {
       setIsGenerating(false);
@@ -162,50 +158,68 @@ export default function Profile() {
   };
 
   // Loading state
-  if (!profile) {
+  if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FBF6EF]">
-        <p
-          className={`text-sm ${
-            loadError ? "text-[#C4483D]" : "text-[#756F68]"
-          }`}
-        >
-          {loadError || "Loading profile..."}
+      <main className="flex min-h-screen items-center justify-center bg-(--color-background)">
+        <p className="text-sm font-medium text-slate-500">
+          Loading profile...
         </p>
       </main>
     );
   }
 
-  const avatarColor = avatarColors[0];
+  // Error state
+  if (loadError || !profile) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-(--color-background) px-5">
+        <div className="flex max-w-md items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-600">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <p>{loadError || "Profile not found."}</p>
+        </div>
+      </main>
+    );
+  }
+
+  const avatarColor = "#2563EB";
 
   const displayImageSrc =
     previewUrl ||
-    (profile?.profilePic ? `${BASE_URL}${profile.profilePic}` : null);
+    (profile.profilePic
+      ? profile.profilePic.startsWith("http")
+        ? profile.profilePic
+        : `${BASE_URL}${profile.profilePic}`
+      : null);
 
   return (
-    <main className="min-h-screen bg-[#FBF6EF] px-4 py-10">
+    <main className="min-h-screen bg-(--color-background) px-5 py-10 font-sans">
       <div className="mx-auto max-w-2xl">
+
         {/* Page heading */}
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-[#2B2A28]">My Profile</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            My Profile
+          </h1>
 
-          <p className="mt-2 text-sm text-[#756F68]">
+          <p className="mt-2 text-sm text-slate-500">
             Manage your developer profile
           </p>
         </div>
 
         {/* Profile Card */}
-        <div className="rounded-3xl bg-white p-8 shadow-xl shadow-[#E8624F]/10">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+          {/* Save Error */}
           {saveError && (
             <div
               role="alert"
-              className="mb-6 flex items-start gap-2 rounded-xl border border-[#C4483D]/30 bg-[#C4483D]/10 px-3 py-2.5 text-sm text-[#C4483D]"
+              className="mb-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{saveError}</span>
             </div>
           )}
 
+          {/* Profile Photo */}
           <ProfilePhoto
             profile={profile}
             displayImageSrc={displayImageSrc}
@@ -222,7 +236,7 @@ export default function Profile() {
             handleRemovePhoto={handleRemovePhoto}
           />
 
-          {/* Name + age */}
+          {/* Name and Age */}
           <PersonalInfo
             isEditing={isEditing}
             editProfile={editProfile}
@@ -231,9 +245,9 @@ export default function Profile() {
             profile={profile}
           />
 
-          {/* Divider */}
-          <div className="my-8 border-t border-[#EAE1D3]" />
+          <div className="my-8 border-t border-slate-100" />
 
+          {/* About */}
           <AboutSection
             isEditing={isEditing}
             handleGenerateBio={handleGenerateBio}
@@ -245,9 +259,9 @@ export default function Profile() {
             profile={profile}
           />
 
-          {/* Divider */}
-          <div className="my-8 border-t border-[#EAE1D3]" />
+          <div className="my-8 border-t border-slate-100" />
 
+          {/* Skills */}
           <SkillsSection
             isEditing={isEditing}
             editProfile={editProfile}
@@ -256,8 +270,7 @@ export default function Profile() {
             profile={profile}
           />
 
-          {/* Divider */}
-          <div className="my-8 border-t border-[#EAE1D3]" />
+          <div className="my-8 border-t border-slate-100" />
 
           {/* Education */}
           <EducationSection
@@ -270,7 +283,7 @@ export default function Profile() {
             removeEducation={removeEducation}
           />
 
-          {/* Edit / Save buttons */}
+          {/* Edit / Save Actions */}
           <ProfileActions
             isEditing={isEditing}
             setIsEditing={setIsEditing}
@@ -283,6 +296,7 @@ export default function Profile() {
         </div>
       </div>
 
+      {/* Photo Lightbox */}
       <PhotoLightbox
         isPhotoOpen={isPhotoOpen}
         displayImageSrc={displayImageSrc}

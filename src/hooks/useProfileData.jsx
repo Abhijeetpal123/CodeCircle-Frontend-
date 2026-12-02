@@ -4,32 +4,36 @@ import { BASE_URL } from "../utils/constants";
 
 const useProfileData = () => {
   const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
     const getProfile = async () => {
       try {
+        setLoading(true);
+        setLoadError(null);
+
         const response = await axios.get(`${BASE_URL}/profile/view`, {
           withCredentials: true,
         });
 
-        console.log(response.data);
         setProfile(response.data);
       } catch (err) {
-        console.error(err.response?.data || err.message);
+        console.error("PROFILE FETCH ERROR:", err);
 
         setLoadError(
           err.response?.data?.message ||
-            err.response?.data ||
             "Couldn't load your profile."
         );
+      } finally {
+        setLoading(false);
       }
     };
 
     getProfile();
   }, []);
 
-  return { profile, setProfile, loadError };
+  return { profile, setProfile, loading, loadError };
 };
 
 export default useProfileData;

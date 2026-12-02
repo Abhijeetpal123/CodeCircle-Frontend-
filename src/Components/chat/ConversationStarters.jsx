@@ -1,5 +1,4 @@
-import { Loader2, Sparkles } from "lucide-react";
-
+import { Loader2, Sparkles, RefreshCw, MessageCircle } from "lucide-react";
 
 function ConversationStarters({
   starters,
@@ -9,62 +8,84 @@ function ConversationStarters({
   onPick,
 }) {
   return (
-    <div className="shrink-0 border-t border-[#EAE1D3] bg-[#FBF6EF] px-4 py-3 sm:px-6">
-      {starters.length === 0 ? (
-        <div className="flex flex-col items-start gap-2">
-          <button
-            type="button"
-            onClick={onGenerate}
-            disabled={isLoading}
-            className="flex items-center gap-1.5 rounded-full border border-[#EAE1D3] bg-white px-4 py-2 text-sm font-semibold text-[#5B8C6E] shadow-sm transition hover:bg-[#F3E9DC] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Writing suggestions…
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4" />
-                Suggest openers
-              </>
-            )}
-          </button>
+    <section className="shrink-0 border-t border-slate-200 bg-white px-3 py-4 sm:px-6">
+      <div className="mx-auto w-full max-w-4xl">
+        {starters.length === 0 ? (
+          <div className="flex flex-col items-start gap-2">
+            <button
+              type="button"
+              onClick={onGenerate}
+              disabled={isLoading}
+              className="inline-flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:border-blue-200 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Generating suggestions...
+                </>
+              ) : (
+                <>
+                  <Sparkles size={16} />
+                  Suggest conversation starters
+                </>
+              )}
+            </button>
 
-          {error && (
-            <p className="text-xs font-medium text-[#C4483D]">{error}</p>
-          )}
-        </div>
-      ) : (
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[#8A8178]">
-            <Sparkles className="h-3.5 w-3.5 text-[#5B8C6E]" />
-            Tap a suggestion to use it
-          </p>
-          <div className="flex flex-col gap-2">
-            {starters.map((starter, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => onPick(starter)}
-                className="rounded-2xl border border-[#EAE1D3] bg-white px-4 py-2.5 text-left text-sm text-[#2B2A28] shadow-sm transition hover:border-[#5B8C6E] hover:bg-[#F3E9DC]"
-              >
-                {starter}
-              </button>
-            ))}
+            {error && (
+              <p className="text-xs font-medium text-red-500">{error}</p>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={onGenerate}
-            disabled={isLoading}
-            className="mt-2 text-xs font-medium text-[#8A8178] transition hover:text-[#5B8C6E] disabled:opacity-50"
-          >
-            {isLoading ? "Writing…" : "Regenerate"}
-          </button>
-        </div>
-      )}
-    </div>
+        ) : (
+          <div>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-xs font-semibold text-slate-600 sm:text-sm">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <Sparkles size={15} />
+                </span>
+                Conversation starters
+              </p>
+
+              <button
+                type="button"
+                onClick={onGenerate}
+                disabled={isLoading}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-blue-600 disabled:opacity-50"
+              >
+                {isLoading ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <RefreshCw size={13} />
+                )}
+                Regenerate
+              </button>
+            </div>
+
+            {error && (
+              <p className="mb-2 text-xs font-medium text-red-500">{error}</p>
+            )}
+
+            <div className="flex flex-col gap-2">
+              {starters.map((starter, index) => (
+                <button
+                  key={`${starter}-${index}`}
+                  type="button"
+                  onClick={() => onPick(starter)}
+                  className="group flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-left text-sm leading-5 text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 sm:px-4"
+                >
+                  <MessageCircle
+                    size={16}
+                    className="mt-0.5 shrink-0 text-slate-400 transition group-hover:text-blue-500"
+                  />
+
+                  <span>{starter}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
-export default ConversationStarters
+export default ConversationStarters;

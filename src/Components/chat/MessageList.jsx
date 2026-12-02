@@ -3,17 +3,20 @@ import {
   Loader2,
   AlertCircle,
   MessageSquare,
+  MessageCircle,
 } from "lucide-react";
 
 import MessageBubble from "./MessageBubble";
 
-export default function MessageList({ messages,
+export default function MessageList({
+  messages,
   currentUserId,
   currentUser,
   targetUser,
   isLoading,
   error,
-  onRetry, }) {
+  onRetry,
+}) {
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -22,22 +25,39 @@ export default function MessageList({ messages,
 
   if (isLoading) {
     return (
-      <div className="flex flex-1 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-[#8A8178]" />
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 bg-slate-50">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50">
+          <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        </div>
+        <p className="text-sm font-medium text-slate-500">
+          Loading conversation...
+        </p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-        <AlertCircle className="h-6 w-6 text-[#C4483D]" />
-        <p className="text-sm text-[#C4483D]">{error}</p>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 bg-slate-50 px-6 text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
+          <AlertCircle className="h-6 w-6 text-red-500" />
+        </div>
+
+        <div>
+          <p className="font-semibold text-slate-800">
+            Couldn't load messages
+          </p>
+          <p className="mt-1 max-w-xs text-sm text-slate-500">
+            {error}
+          </p>
+        </div>
+
         <button
+          type="button"
           onClick={onRetry}
-          className="rounded-full border border-[#EAE1D3] px-4 py-1.5 text-sm font-semibold text-[#5B8C6E] transition hover:bg-[#F3E9DC]"
+          className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         >
-          Retry
+          Try again
         </button>
       </div>
     );
@@ -45,39 +65,50 @@ export default function MessageList({ messages,
 
   if (messages.length === 0) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-        <div className="mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-[#EAE1D3]">
-          <MessageSquare className="h-7 w-7 text-[#5B8C6E]" />
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-slate-50 px-6 text-center">
+        <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-100 bg-white shadow-sm">
+          <MessageSquare className="h-7 w-7 text-blue-600" />
         </div>
-        <p className="font-semibold text-lg text-[#2B2A28]">
+
+        <h3 className="text-lg font-semibold tracking-tight text-slate-900">
           Start a conversation
+        </h3>
+
+        <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+          Every great collaboration starts with a conversation. Say hello,
+          discuss a project, or share an idea with this developer.
         </p>
-        <p className="max-w-xs text-sm text-[#8A8178]">
-          Connect with this developer and start talking about projects,
-          technologies, or opportunities.
-        </p>
+
+        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500">
+          <MessageCircle size={14} className="text-blue-500" />
+          Your conversation starts here
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6 bg-white">
-      {messages.map((msg, index) => {
-  const isOwn = String(msg.senderId) === String(currentUserId);
+    <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 px-3 py-5 sm:px-6 sm:py-6">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+        {messages.map((msg, index) => {
+          const isOwn =
+            String(msg.senderId) === String(currentUserId);
 
-  const profilePic = isOwn
-    ? currentUser?.profilePic
-    : targetUser?.profilePic;
+          const profilePic = isOwn
+            ? currentUser?.profilePic
+            : targetUser?.profilePic;
 
-  return (
-    <MessageBubble
-      key={msg._id || index}
-      message={msg}
-      isOwn={isOwn}
-      profilePic={profilePic}
-    />
-  );
-})}
+          return (
+            <MessageBubble
+              key={msg._id || index}
+              message={msg}
+              isOwn={isOwn}
+              profilePic={profilePic}
+            />
+          );
+        })}
+      </div>
+
       <div ref={bottomRef} />
     </div>
   );

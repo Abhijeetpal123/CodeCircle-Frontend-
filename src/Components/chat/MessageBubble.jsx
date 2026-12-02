@@ -1,6 +1,5 @@
 import { BASE_URL } from "../../utils/constants";
 
-
 const getProfileImageUrl = (profilePic) => {
   if (!profilePic) return null;
 
@@ -11,65 +10,80 @@ const getProfileImageUrl = (profilePic) => {
   return `${BASE_URL}${profilePic}`;
 };
 
+const getInitial = (profilePic, fallback = "U") => {
+  return fallback?.[0]?.toUpperCase() || "U";
+};
+
 export default function MessageBubble({ message, isOwn, profilePic }) {
+  const imageUrl = getProfileImageUrl(profilePic);
+
+  const initials = isOwn ? "Y" : "U";
+
+  const formattedTime = message.createdAt
+    ? new Date(message.createdAt).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
+
   return (
     <div
-      className={`flex items-end gap-2 ${
+      className={`flex items-end gap-2.5 ${
         isOwn ? "justify-end" : "justify-start"
       }`}
     >
+      {/* Received message avatar */}
       {!isOwn && (
-        <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full">
-          {getProfileImageUrl(profilePic) ? (
+        <div className="mb-5 h-8 w-8 shrink-0 overflow-hidden rounded-full border border-slate-200 bg-blue-50">
+          {imageUrl ? (
             <img
-              src={getProfileImageUrl(profilePic)}
-              alt=""
+              src={imageUrl}
+              alt="User avatar"
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[#5B8C6E] text-xs font-bold text-white">
-              ?
+            <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-blue-700">
+              {getInitial(profilePic, initials)}
             </div>
           )}
         </div>
       )}
 
-      <div className="max-w-[85%] md:max-w-[70%]">
+      {/* Message content */}
+      <div className={`min-w-0 max-w-[82%] sm:max-w-[70%] md:max-w-[65%]`}>
         <div
-          className={`px-4 py-2.5 text-[15px] leading-relaxed shadow-sm whitespace-pre-wrap ${
+          className={`break-words whitespace-pre-wrap px-4 py-3 text-[14px] leading-relaxed shadow-sm sm:text-[15px] ${
             isOwn
-              ? "rounded-2xl rounded-br-sm bg-[#5B8C6E] text-white"
-              : "rounded-2xl rounded-bl-sm border border-[#EAE1D3] bg-white text-[#2B2A28]"
+              ? "rounded-2xl rounded-br-md bg-blue-600 text-white shadow-blue-100"
+              : "rounded-2xl rounded-bl-md border border-slate-200 bg-white text-slate-800 shadow-slate-100"
           }`}
         >
           {message.text}
         </div>
 
-        {message.createdAt && (
+        {formattedTime && (
           <p
-            className={`mx-1 mt-1 text-[11px] text-[#8A8178] ${
+            className={`mt-1.5 px-1 text-[10px] font-medium tracking-wide text-slate-400 sm:text-[11px] ${
               isOwn ? "text-right" : "text-left"
             }`}
           >
-            {new Date(message.createdAt).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+            {formattedTime}
           </p>
         )}
       </div>
 
+      {/* Sent message avatar */}
       {isOwn && (
-        <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full">
-          {getProfileImageUrl(profilePic) ? (
+        <div className="mb-5 h-8 w-8 shrink-0 overflow-hidden rounded-full border border-slate-200 bg-blue-50">
+          {imageUrl ? (
             <img
-              src={getProfileImageUrl(profilePic)}
-              alt=""
+              src={imageUrl}
+              alt="Your avatar"
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[#E8624F] text-xs font-bold text-white">
-              You
+            <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-blue-700">
+              {initials}
             </div>
           )}
         </div>
