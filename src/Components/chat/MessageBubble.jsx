@@ -1,3 +1,4 @@
+
 import { BASE_URL } from "../../utils/constants";
 
 const getProfileImageUrl = (profilePic) => {
@@ -10,14 +11,18 @@ const getProfileImageUrl = (profilePic) => {
   return `${BASE_URL}${profilePic}`;
 };
 
-const getInitial = (profilePic, fallback = "U") => {
-  return fallback?.[0]?.toUpperCase() || "U";
+const getInitial = (name, fallback = "U") => {
+  return name?.trim()?.[0]?.toUpperCase() || fallback;
 };
 
-export default function MessageBubble({ message, isOwn, profilePic }) {
+export default function MessageBubble({
+  message,
+  isOwn,
+  profilePic,
+  userName,
+}) {
   const imageUrl = getProfileImageUrl(profilePic);
-
-  const initials = isOwn ? "Y" : "U";
+  const initials = getInitial(userName);
 
   const formattedTime = message.createdAt
     ? new Date(message.createdAt).toLocaleTimeString([], {
@@ -38,19 +43,19 @@ export default function MessageBubble({ message, isOwn, profilePic }) {
           {imageUrl ? (
             <img
               src={imageUrl}
-              alt="User avatar"
+              alt={`${userName || "User"} avatar`}
               className="h-full w-full object-cover"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-blue-700">
-              {getInitial(profilePic, initials)}
+              {initials}
             </div>
           )}
         </div>
       )}
 
       {/* Message content */}
-      <div className={`min-w-0 max-w-[82%] sm:max-w-[70%] md:max-w-[65%]`}>
+      <div className="min-w-0 max-w-[82%] sm:max-w-[70%] md:max-w-[65%]">
         <div
           className={`break-words whitespace-pre-wrap px-4 py-3 text-[14px] leading-relaxed shadow-sm sm:text-[15px] ${
             isOwn
@@ -78,7 +83,7 @@ export default function MessageBubble({ message, isOwn, profilePic }) {
           {imageUrl ? (
             <img
               src={imageUrl}
-              alt="Your avatar"
+              alt={`${userName || "Your"} avatar`}
               className="h-full w-full object-cover"
             />
           ) : (

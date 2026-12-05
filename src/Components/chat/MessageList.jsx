@@ -100,11 +100,16 @@ export default function MessageList({
 
           return (
             <MessageBubble
-              key={msg._id || index}
-              message={msg}
-              isOwn={isOwn}
-              profilePic={profilePic}
-            />
+  key={msg._id || index}
+  message={msg}
+  isOwn={isOwn}
+  profilePic={profilePic}
+  userName={
+    isOwn
+      ? `${currentUser?.firstName || ""} ${currentUser?.lastName || ""}`
+      : `${targetUser?.firstName || ""} ${targetUser?.lastName || ""}`
+  }
+/>
           );
         })}
       </div>
